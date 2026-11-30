@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { devices, expect, test, type Page } from '@playwright/test';
 
+import { features } from '../src/content/features';
+
 import { skipIntro } from './helpers';
 
 async function audit(page: Page) {
@@ -72,6 +74,7 @@ test.describe('accessibility (axe-core)', () => {
   });
 
   test('entry sequence dialog', async ({ page }) => {
+    test.skip(!features.intro, 'entry sequence is switched off in features.ts');
     await page.goto('/');
     await expect(page.locator('.intro')).toBeVisible({ timeout: 10_000 });
     // Loading screen is 0.6s; Firefox/WebKit can need longer before the scene mounts.

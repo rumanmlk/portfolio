@@ -4,7 +4,7 @@ Personal portfolio of Ruman Malik, an AI engineer. A single-page site with a bri
 
 **Live site: [rumanmalik.vercel.app](https://rumanmalik.vercel.app)**
 
-![Home page of the portfolio: sidebar with avatar and navigation, the headline "I build AI that ships.", and the first Work card](docs/screenshot.png)
+![Home page of the portfolio: sidebar with avatar and navigation, the headline "Ruman Malik, AI engineer.", and the first Work card](docs/screenshot.png)
 
 Highlights:
 
@@ -66,10 +66,11 @@ Every word on the site lives in **`src/content/content.ts`**. Locked UI chrome a
 
 - `site`: name, title, description (SEO), email, location, employer, keywords.
 - `socials`: GitHub, LinkedIn and the resume path.
-- `hero.lines`: the headline. The **last word of the last line** becomes the red accent word with the yellow highlight.
-- `hero.pitch`: the paragraph under the headline.
+- `hero.lines`: the h1 (who I am and what I do). The **last word of the last line** becomes the red accent word with the yellow highlight. `hero.headline`, `hero.location` and `hero.pitch` follow it.
 - `intro.lines`: the dialogue typed out in the entry sequence. Two or three short lines work best.
-- `projects`: ordered list; numbering (`01`…) follows array order. Each project has `kind` (`company` | `university` | `personal`), `ownership`, `headline`, `problem`, optional `result`, `validation` (how it was checked), `flow` (3 to 5 plain steps drawn as a numbered diagram), `stack`, optional `links` (`live`, `code`, `paper`) and `confidential` (shows `PRIVATE`).
+- `projects`: the featured case studies, in order; numbering (`01`…) follows array order. Every case study has the same shape: `kind`, `ownership`, `period`, `headline`, `summary`, `problem`, `built` (4 to 6 plain steps), `decisions`, `results` (each with its limit), `open`, optional `inProgress`, `technical` (collapsed), `stack`, optional `links` (`live`, `code`, `evaluation`, `paper`).
+- `alsoBuilt`: one compact entry per smaller project.
+- **Employer-work switch**: `SHOW_EMPLOYER_WORK` in `src/content/features.ts` (currently `true`; `false` hides the employer entries). Entries marked `employer: true` (`projects`, `alsoBuilt`) are removed from every derived list when it is false, and Work shows a one-line "Professional experience at ExD" with links to the resume and LinkedIn instead. Never put client names, brands, cities, hostnames or internal URLs in either state.
 - `experience`: real jobs and internships. Each role has a short `summary` and an optional `projects` list of Work titles. `end: 'Present'` renders as `PRESENT`.
 - `stack`: groups of tools. Each item has a `name`, an optional Simple Icons `icon` slug, and an optional `mono` label for tools without an official logo. After changing slugs, run `pnpm stack:icons`.
 - `writing`: leave empty and the Writing section and its nav item are omitted.

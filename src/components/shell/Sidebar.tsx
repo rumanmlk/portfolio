@@ -36,6 +36,9 @@ export function Sidebar() {
 
           <Reveal className="sidebar-bottom" delay={0.25}>
             <ul className="sidebar-links" aria-label="Profiles and resume">
+              <li>
+                <a href={`mailto:${site.email}`}>{ui.emailShort}</a>
+              </li>
               <ProfileLinks />
               <li>
                 <a
@@ -44,7 +47,7 @@ export function Sidebar() {
                   rel="noopener noreferrer"
                   data-resume-trigger=""
                 >
-                  {ui.resume}
+                  {ui.resumeShort}
                 </a>
               </li>
             </ul>

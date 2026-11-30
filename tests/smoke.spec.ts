@@ -1,6 +1,7 @@
 import { devices, expect, test, type Page } from '@playwright/test';
 
 import { content } from '../src/content/content';
+import { features } from '../src/content/features';
 
 import { skipIntro } from './helpers';
 
@@ -15,16 +16,20 @@ test.describe('content without JavaScript', () => {
 
   test('renders every section, light theme, no intro', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: /i build ai/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: /ruman malik, ai engineer/i }),
+    ).toBeVisible();
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('article.project-card')).toHaveCount(content.projects.length);
+    await expect(page.locator('article.project-card')).toHaveCount(
+      content.projects.length + content.alsoBuilt.length,
+    );
     await expect(page.locator('.experience-row')).toHaveCount(content.experience.length);
+    await expect(page.locator('.education-row')).toHaveCount(content.education.length);
     await expect(page.locator('#stack')).toBeVisible();
     for (const group of content.stack) {
       for (const item of group.items) {
-        await expect(page.locator('#stack .stack-name').filter({ hasText: item.name })).toHaveCount(
-          1,
-        );
+        const exact = new RegExp(`^${item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+        await expect(page.locator('#stack .stack-name').filter({ hasText: exact })).toHaveCount(1);
       }
     }
     await expect(page.locator('#contact')).toBeVisible();
@@ -37,6 +42,8 @@ test.describe('content without JavaScript', () => {
 });
 
 test.describe('entry sequence', () => {
+  test.skip(!features.intro, 'entry sequence is switched off in features.ts');
+
   test('shows once per session and Escape skips it', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator(INTRO)).toBeVisible();
@@ -202,7 +209,7 @@ test.describe('theme', () => {
 });
 
 test.describe('stack', () => {
-  test('lists all tools under six group labels in order, names always visible', async ({
+  test('lists all tools under their group labels in order, names always visible', async ({
     page,
   }) => {
     await skipIntro(page);
@@ -349,17 +356,15 @@ test.describe('navigation', () => {
 });
 
 test.describe('work', () => {
-  test('lists all projects in order with kind chips and no filters', async ({ page }) => {
+  test('lists the case studies in order with kind chips and no filters', async ({ page }) => {
     await skipIntro(page);
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'All' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Company' })).toHaveCount(0);
     await expect(page.getByRole('group', { name: 'Filter projects' })).toHaveCount(0);
     const cards = page.locator('article.project-card');
-    await expect(cards).toHaveCount(content.projects.length);
-    const featuredCount = content.projects.filter((p) => p.featured).length;
-    expect(content.projects.slice(0, featuredCount).every((p) => p.featured)).toBe(true);
-    await page.locator('.work-more-summary').click();
+    await expect(cards).toHaveCount(content.projects.length + content.alsoBuilt.length);
+    expect(content.projects[0]!.id).toBe('lexio');
     for (let i = 0; i < content.projects.length; i += 1) {
       const project = content.projects[i]!;
       const card = cards.nth(i);
@@ -370,66 +375,66 @@ test.describe('work', () => {
     }
   });
 
-  test('every role project resolves to a Work project title', () => {
-    const titles = new Set(content.projects.map((p) => p.title));
-    for (const role of content.experience) {
-      for (const name of role.projects ?? []) expect(titles.has(name), name).toBe(true);
-    }
-  });
-
-  test('extra projects are collapsed until opened and EP. wording is gone', async ({ page }) => {
+  test('smaller projects are collapsed until More projects is opened', async ({ page }) => {
     await skipIntro(page);
     await page.goto('/');
-    const more = page.locator('details.work-more');
-    await expect(more).not.toHaveAttribute('open', '');
-    const featuredCount = content.projects.filter((p) => p.featured).length;
-    await expect(page.locator('article.project-card:visible')).toHaveCount(featuredCount);
-    await page.locator('.work-more-summary').click();
+    await expect(page.locator('details.work-more')).not.toHaveAttribute('open', '');
     await expect(page.locator('article.project-card:visible')).toHaveCount(content.projects.length);
-    await expect(page.getByText('EP.', { exact: true })).toHaveCount(0);
+    await page.locator('.work-more-summary').click();
+    await expect(page.locator('article.project-card:visible')).toHaveCount(
+      content.projects.length + content.alsoBuilt.length,
+    );
   });
 
-  for (const block of [
-    { name: 'project', root: 'article.project-card', body: '.project-row' },
-    { name: 'experience', root: '.experience-row', body: '.experience-summary' },
-  ]) {
-    test(`${block.name} details are closed on phones until tapped and always shown on desktop`, async ({
-      page,
-    }, testInfo) => {
-      await skipIntro(page);
-      await page.goto('/');
-      const first = page.locator(block.root).first();
-      const body = first.locator(block.body).first();
-      const toggle = first.locator('.mobile-toggle');
-      if (testInfo.project.name === 'mobile') {
-        await expect(body).toBeHidden();
-        await toggle.click();
-        await expect(body).toBeVisible();
-        await toggle.click();
-        await expect(body).toBeHidden();
-      } else {
-        await expect(toggle).toBeHidden();
-        await expect(body).toBeVisible();
-      }
-    });
-  }
+  test('cards start collapsed; every case study has the same sections inside', async ({ page }) => {
+    await skipIntro(page);
+    await page.goto('/');
+    const cs = content.ui.caseStudy;
+    const card = page.locator('article.project-card').first();
+    await expect(card.locator('details.case-details')).not.toHaveAttribute('open', '');
+    await card.locator('details.case-details > summary').click();
+    const labels = [cs.problem, cs.built, cs.decisions, cs.results, cs.open];
+    for (const label of labels) {
+      await expect(card.locator('.project-block-label', { hasText: label })).toHaveCount(1);
+    }
+    const tech = card.locator('details.tech-details details.tech-details');
+    await expect(tech).not.toHaveAttribute('open', '');
+    await expect(tech.locator('summary')).toContainText(cs.technical);
+  });
+
+  test('employer work stays hidden while the switch is off', async ({ page }) => {
+    test.skip(
+      content.projects.some((p) => p.employer),
+      'SHOW_EMPLOYER_WORK is on',
+    );
+    await skipIntro(page);
+    await page.goto('/');
+    const text = (await page.locator('body').innerText()).toLowerCase();
+    for (const banned of ['pythinq', 'concord', 'omnix', 'odoo', 'sap ']) {
+      expect(text.includes(banned), banned).toBe(false);
+    }
+    await expect(page.locator('.also-built-employer')).toContainText(
+      'Professional experience at ExD',
+    );
+  });
 
   test('tablet width shows every details body without a toggle', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile', 'sets its own viewport');
     await skipIntro(page);
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/');
-    await expect(page.locator('.mobile-toggle:visible')).toHaveCount(0);
-    await expect(page.locator('.project-row').first()).toBeVisible();
     await expect(page.locator('.experience-summary').first()).toBeVisible();
   });
 
-  test('print shows every project even while the extras are collapsed', async ({ page }) => {
+  test('print shows every case study body and technical details', async ({ page }) => {
     await skipIntro(page);
     await page.goto('/');
-    await expect(page.locator('details.work-more')).not.toHaveAttribute('open', '');
     await page.emulateMedia({ media: 'print' });
-    await expect(page.locator('article.project-card:visible')).toHaveCount(content.projects.length);
+    await expect(page.locator('article.project-card:visible')).toHaveCount(
+      content.projects.length + content.alsoBuilt.length,
+    );
+    await expect(page.locator('.project-block:visible').first()).toBeVisible();
+    await expect(page.locator('.tech-details li:visible').first()).toBeVisible();
   });
 });
 

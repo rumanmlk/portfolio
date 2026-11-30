@@ -33,7 +33,7 @@ export function Hero() {
       <div className="hero-content">
         <div className="hero-tag">
           <Sticker fill="yellow" tilt={-2} className="pixel" as="div">
-            {ui.pressStart}
+            {ui.heroTag}
           </Sticker>
         </div>
 
@@ -61,11 +61,13 @@ export function Hero() {
           </span>
         </h1>
 
+        <p className="hero-location mono">{hero.location}</p>
+
         <p className="hero-pitch">{hero.pitch}</p>
 
         <div className="hero-actions">
-          <Button href="#work" variant="accent">
-            {ui.seeMyWork}
+          <Button href={socials.liveDemo} variant="accent" external>
+            {ui.liveDemo}
           </Button>
           <Button href={socials.resume} variant="surface" external data-resume-trigger="">
             {ui.resume}
