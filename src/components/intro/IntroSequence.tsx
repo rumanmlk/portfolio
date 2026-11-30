@@ -47,7 +47,6 @@ export function IntroSequence() {
       lastPercent.current = percent;
       if (barRef.current) barRef.current.style.clipPath = `inset(0 ${100 - percent}% 0 0)`;
       if (labelRef.current) labelRef.current.textContent = `${percent}%`;
-      barRef.current?.parentElement?.setAttribute('aria-valuenow', String(percent));
     }
     // Warm the scene chunk once the bar is mostly done, not during first paint.
     if (!sceneRequested.current && p >= 0.7) {

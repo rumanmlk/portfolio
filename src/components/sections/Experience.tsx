@@ -1,4 +1,3 @@
-import { MobileDetails } from '@/components/sections/MobileDetails';
 import { Reveal, RevealLines } from '@/components/ui/Reveal';
 import { content } from '@/content/content';
 
@@ -24,7 +23,7 @@ function Dates({ role }: { role: { start: string; end: string } }) {
   );
 }
 
-/** Real jobs and internships only; one short summary each, with the Work projects built there (B7). */
+/** Real jobs and internships only; one plain sentence each, with a link to the resume for detail (B7). */
 export function Experience() {
   const roles = content.experience;
   if (roles.length === 0) return null;
@@ -45,15 +44,7 @@ export function Experience() {
             <div className="experience-body">
               <h3 className="experience-role">{role.role}</h3>
               <p className="experience-company mono text-muted">{role.company}</p>
-              <MobileDetails>
-                <p className="experience-summary">{role.summary}</p>
-                {role.projects?.length ? (
-                  <p className="experience-projects mono-sm">
-                    <span className="text-muted">{content.ui.projectsLabel}:</span>{' '}
-                    {role.projects.join(' / ')}
-                  </p>
-                ) : null}
-              </MobileDetails>
+              <p className="experience-summary">{role.summary}</p>
             </div>
           </Reveal>
         ))}

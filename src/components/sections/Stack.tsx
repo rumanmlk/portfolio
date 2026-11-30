@@ -56,10 +56,6 @@ export function Stack() {
                       >
                         <path fill="currentColor" d={icon.path} />
                       </svg>
-                    ) : 'mono' in item ? (
-                      <span className="stack-mono" aria-hidden="true">
-                        {item.mono}
-                      </span>
                     ) : null}
                     <span className="stack-name">{item.name}</span>
                   </li>

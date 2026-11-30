@@ -3,36 +3,64 @@
  * Components never contain copy; they read from here.
  *
  * Editing guide: see README.md ("Editing content").
+ *
+ * Employer work (PythinQ, Concord, Omnix AI, the Odoo line) is gated by one constant,
+ * SHOW_EMPLOYER_WORK in features.ts. Entries marked `employer: true` are removed from every
+ * derived list below when it is false, so nothing about them can leak into the page,
+ * the Experience summary, About, meta, JSON-LD or the share image.
  */
 
 import { chrome } from '@/content/chrome';
-import { features } from '@/content/features';
+import { features, SHOW_EMPLOYER_WORK } from '@/content/features';
 import { SITE_URL } from '@/lib/site-url';
 
 export type ProjectKind = 'company' | 'university' | 'personal';
 
+/** A featured case study. Every list is plain sentences; every number carries its limit. */
 export type Project = {
   id: string;
   title: string;
   kind: ProjectKind;
-  /** What you personally owned, e.g. 'Built from scratch' | 'Contributed'. */
+  /** What I personally did, in one short phrase. */
   ownership: string;
-  /** One line. */
+  /** 'Mon YYYY to Mon YYYY' or 'Mon YYYY to Present'. */
+  period: string;
+  /** One scannable line under the title; includes its limit. */
+  headline: string;
+  /** One-line summary. */
+  summary: string;
   problem: string;
-  /** One line, with numbers when you have them. */
-  result?: string;
+  /** 4 to 6 plain steps, drawn as a numbered flow. */
+  built: string[];
+  /** Only decisions whose reason is documented. */
+  decisions: string[];
+  /** Results with their limits in the same or next sentence. */
+  results: string[];
+  /** What is still open or not measured. */
+  open: string[];
+  /** Work in progress that is not released; shown with an IN PROGRESS label. */
+  inProgress?: string[];
+  /** Collapsed by default. */
+  technical: string[];
   stack: string[];
   links?: { live?: string; code?: string; evaluation?: string; paper?: string };
-  /** NDA work: shows a PRIVATE chip. Add `links` only with written approval from the owner. */
+  /** Employer work: removed everywhere when SHOW_EMPLOYER_WORK is false. */
+  employer?: boolean;
+  /** Employer work: shows a PRIVATE chip. Add `links` only with written approval from the owner. */
   confidential?: boolean;
-  /** Shown in the first, always-visible group of Work. The rest sit behind "More projects". */
-  featured?: boolean;
-  /** One scannable line shown above the card body, e.g. '0.94 holdout accuracy'. */
-  headline: string;
-  /** 3 to 5 plain steps drawn as a flow diagram. Built from facts already in `result`. */
-  flow?: string[];
-  /** How the result was checked. Only state what is true and already public. */
-  validation?: string;
+};
+
+/** A smaller project: shown as a compact card behind "More projects". */
+export type AlsoBuilt = {
+  id: string;
+  kind: ProjectKind;
+  title: string;
+  period: string;
+  text: string;
+  /** Shown as the context line, e.g. 'Final-year project, team of 3'. */
+  context?: string;
+  links?: { code?: string };
+  employer?: boolean;
 };
 
 export type Role = {
@@ -42,10 +70,8 @@ export type Role = {
   start: string;
   /** 'YYYY-MM' or 'Present'. */
   end: string | 'Present';
-  /** One or two plain sentences. Details live in the project cards. */
+  /** One plain sentence. Detail lives in the resume. */
   summary: string;
-  /** Titles of Work projects built in this role (display only). */
-  projects?: string[];
 };
 
 export type Education = {
@@ -76,19 +102,206 @@ export type StackItem = { name: string } & (
 
 export type StackGroup = { group: string; items: StackItem[] };
 
+/** Keeps public entries, and employer entries only when the switch is on. */
+function shown<T extends { employer?: boolean }>(items: T[]): T[] {
+  return SHOW_EMPLOYER_WORK ? items : items.filter((item) => !item.employer);
+}
+
+const allProjects: Project[] = [
+  {
+    id: 'lexio',
+    title: 'Lexio: Cited Legal Q&A',
+    kind: 'personal',
+    ownership: 'Rebuilt from a 2025 prototype',
+    period: 'Oct 2026 to Nov 2026',
+    headline: '93% of answers cite the right page (99 of 106). Small test set.',
+    summary:
+      'A legal question-and-answer app over nine public documents. It cites the exact source page for each answer and refuses when the evidence is weak.',
+    problem:
+      'Answers about legal documents are only useful if the reader can check them. So every answer has to point to the exact page it came from, and the app has to refuse when the documents do not support an answer.',
+    built: [
+      'Loaded nine public documents (five are standard contract templates) and split them into chunks of 1,200 characters with 150 overlap.',
+      'Set search to the top 6 passages, keeping only those above a similarity threshold of 0.65 (Gemini embeddings).',
+      'Answers come from Groq using only those passages, with the exact source page cited.',
+      'The app refuses when the evidence is weak.',
+      'Follow-up questions are rewritten using the conversation before searching.',
+      'Added Google sign-in with per-user documents, rate limits, daily spend limits, prompt-injection defenses and Langfuse tracing.',
+    ],
+    decisions: [
+      'Mixing the model’s text into the question made keyword search worse (MRR down 0.105 to 0.150). Searching the question and a model-written passage separately and merging the rankings raised hit@6 from 0.87 to 0.95 on the keyword fallback. It was picked from five variants on the same questions, so treat the gain as indicative.',
+      'A local embedding model gave a small, unreliable gain, so it was not added.',
+      'Visitors in Europe get a keyword-search fallback with no Gemini calls, to comply with Google’s Gemini terms.',
+    ],
+    results: [
+      '93% of answers (99 of 106) cite a source on the correct page (95% confidence interval 87% to 97%), and 94% (100 of 106) were grounded, meaning they cited a source and did not refuse. Limit: the question set is small, so one question moves a rate by about one point and the intervals are wide.',
+      'Follow-up questions: the right page was found for 7 of 11 when the raw follow-up was searched, and for 11 of 11 after rewriting it using the conversation. Limit: 11 follow-ups is a tiny set.',
+      'All 8 out-of-scope questions were refused and all 18 near-miss questions (on topic, but the document gives no such detail) were answered honestly. Limit: with so few questions, 8 of 8 is consistent with a true rate as low as 68%, so read it as no failures seen, not as a guarantee.',
+      'The checks are deterministic (no LLM judge) and can catch large regressions, but they cannot rank close configurations.',
+    ],
+    open: ['A larger question set.', 'A stronger hosted embedding model was not measured.'],
+    technical: [
+      'Evaluation set: 106 answerable questions, each with a verified gold page, plus 8 out-of-scope, 18 near-miss and 11 follow-up questions. A test checks every gold page against the PDFs.',
+      'A retrieval check runs weekly in CI. The answer evaluation is started by hand because it spends the live demo’s token budget.',
+      'Rebuilt from a 2025 university Streamlit and FAISS prototype.',
+      'More detail: docs/evaluation.md and the README in the repository.',
+    ],
+    stack: [
+      'Next.js',
+      'FastAPI',
+      'Neon Postgres',
+      'pgvector',
+      'RAG',
+      'Groq',
+      'Gemini embeddings',
+      'Vercel',
+      'Langfuse',
+    ],
+    links: {
+      live: 'https://ask-lexio.vercel.app',
+      code: 'https://github.com/rumanmlk/Lexio',
+      evaluation: 'https://github.com/rumanmlk/Lexio/blob/main/docs/evaluation.md',
+    },
+  },
+  {
+    id: 'pythinq',
+    title: 'PythinQ: Sales Forecasting',
+    kind: 'company',
+    ownership: 'At ExD, pilot only',
+    period: 'Mar 2026 to Present',
+    headline: '39.4% next-day error vs 51.8% for a simple baseline. Tuned on the same year.',
+    summary:
+      'A daily sales-forecasting platform piloted with a large beverage bottler that forecast manually in Excel.',
+    problem:
+      'Daily forecasts from about 4.9M sales rows (2022 to mid-2026), at four groupings (product; unit and product; location and product; unit, location and product), with up to 7.7k forecast series at the finest grouping.',
+    built: [
+      'Forecasts are made with LightGBM models, with settings tuned by Optuna.',
+      'Models are checked with an explicit year split and walk-forward validation, using only information from the past.',
+      'Missing or invalid input stops the run with an error instead of being filled with zeros.',
+      'Only runs on the full data can be promoted to live.',
+      'Heavy jobs run in a separate Postgres-backed job worker, and access is role-based.',
+      'My fix: the API froze for everyone because 24 request handlers made blocking database calls on one event-loop thread. I moved them off it and added a lock-timeout backstop and tests.',
+    ],
+    decisions: [
+      'Settings were tuned on MAE but results are reported as WAPE, because tuning on WAPE lets the search ignore low-volume items.',
+    ],
+    results: [
+      'At the product grouping, next-day forecast error (WAPE) is 39.4% vs 51.8% for a 28-day-average baseline on the 2025 holdout. Both use only information available up to the previous day.',
+      'At the finest grouping, weekly totals built from daily forecasts have 51.6% error vs 70.3% for repeating last week, pooled over about 291k series-weeks. This is not a true week-ahead forecast.',
+      'Limit: settings were tuned on the same 2025 year, so these numbers are optimistic. The live model is trained on all data and has no holdout of its own. Daily error at the finest grouping is high in absolute terms.',
+      'The API-freeze fix is merged.',
+    ],
+    open: [
+      'Live accuracy and drift monitoring are planned, not built.',
+      'There is no comparison against the client’s old process.',
+    ],
+    technical: [
+      'Features use lags from the past only, and scalers are fit on training data.',
+      'Rejected experiments are recorded together with their evidence.',
+      'Error metric: WAPE (weighted absolute percentage error).',
+    ],
+    stack: ['FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'LightGBM', 'Optuna', 'Docker'],
+    employer: true,
+    confidential: true,
+  },
+  {
+    id: 'concord',
+    title: 'Concord: AI Document and Data Assistant',
+    kind: 'company',
+    ownership: 'At ExD: sign-in, failure handling, UI',
+    period: 'Nov 2026 to Present',
+    headline: 'Reloads no longer sign users out, and a crashing tool no longer ends the answer.',
+    summary:
+      'A platform where people ask questions of their documents and data through an AI assistant that respects each user’s access rights. The assistant can use tools: document search, SQL, charts and code execution.',
+    problem:
+      'Every page reload signed everyone out, a crashing tool ended the whole answer, and the web UI needed a redesign. I did not build the assistant’s tool-calling engine.',
+    built: [
+      'Sign-in: the refresh token now lives in an httpOnly, SameSite=Strict cookie, and only the short-lived access token stays in page memory.',
+      'Sessions: a replayed token ends only its own session, two tabs renewing at once are not treated as theft, sessions end after 30 days, and sign-out works with an expired token.',
+      'Failure handling: a crashing tool no longer ends the whole answer, and a failed retry can no longer replace a good answer.',
+      'SQL assistant: queries that can never return a row are sent back and then refused, instead of answering “no data”, and result size is capped.',
+      'AI-generated workflow plans are validated so a bad step is not silently dropped.',
+      'Redesigned the web UI (design system, chat, library and admin views); six views pass automated accessibility checks.',
+    ],
+    decisions: [
+      'Tokens first lived only in page memory on purpose, because browser storage can be stolen by injected script. The cost was a sign-out on every reload. Only the refresh token moved into an httpOnly cookie, so the short-lived access token stays out of storage.',
+    ],
+    results: [
+      'Each reliability fix was written with automated tests that fail without it.',
+      'There are no before-and-after numbers.',
+    ],
+    open: [
+      'The sign-in change was not tried through the real production proxy, and I do not know whether it is deployed.',
+    ],
+    inProgress: [
+      'A read-only SAP integration (OData) so enterprise data can feed the assistant. The first phase is admin-only setup, encrypted credentials and a network allow-list. Nothing connects to SAP yet.',
+    ],
+    technical: [
+      'A bug only visible in a real browser: the cookie was marked Secure on plain http, so reloads still signed users out. It was fixed.',
+      'Workflow plans written by the AI are validated before they run, so a bad step is not silently dropped.',
+    ],
+    stack: ['Next.js', 'React', 'TypeScript', 'Django', 'FastAPI'],
+    employer: true,
+    confidential: true,
+  },
+];
+
+const allAlsoBuilt: AlsoBuilt[] = [
+  {
+    id: 'omnix',
+    kind: 'company',
+    title: 'Omnix AI',
+    period: 'Jun 2026 to Jul 2026',
+    context: 'At ExD',
+    text: 'Front-end overhaul of a multi-model AI decision-support app (new design system, multi-step debate-room creation flow, room list, sidebar navigation), AI-expert (persona) management, and per-model Anthropic token limits.',
+    employer: true,
+  },
+  {
+    id: 'exd-odoo',
+    kind: 'company',
+    title: 'ExD internal Odoo platform',
+    period: 'Apr 2026 to Sep 2026',
+    context: 'At ExD',
+    text: "Set up and ran the Windows server, Odoo 19 install and backups for ExD's internal platform, and reviewed and deployed changes from the intern cohort building its 20+ custom modules (timesheets, approvals, leave, project allocation).",
+    employer: true,
+  },
+  {
+    id: 'rice-quality-check',
+    kind: 'university',
+    title: 'Rice Quality Check',
+    period: 'Aug 2024 to Apr 2025',
+    context: 'Final-year project, team of 3',
+    text: 'Classified 8 Pakistani rice varieties and flagged adulteration at 92% average accuracy across 6 models and 10,000+ images. Computer vision, FastAPI, React, MongoDB.',
+  },
+  {
+    id: 'dga-detection',
+    kind: 'company',
+    title: 'DGA detector',
+    period: 'Jun 2024 to Sep 2024',
+    context: 'Ebryx internship',
+    text: 'Detected malware-generated domain names using domain-to-word splitting, Word2Vec features and a 1D CNN (“DeepD2V-style”): 94% accuracy and F1 on 40,000 held-out domains vs 65% for a rule-based n-gram baseline. Limits: duplicate domains may appear in both training and test data, so the score is probably slightly optimistic, and tree models on the same features scored about the same.',
+    links: { code: 'https://github.com/rumanmlk/DGA-Detection' },
+  },
+];
+
+const projects = shown(allProjects);
+const alsoBuilt = shown(allAlsoBuilt);
+
 export const content = {
   site: {
     name: chrome.siteName,
     shortName: chrome.shortName,
-    title: 'Software Engineer',
+    /** Page title suffix: "Ruman Malik | <title>". */
+    title: 'AI Engineer, Full-Stack & LLM Applications',
+    /** Used for JSON-LD jobTitle. */
+    jobTitle: 'AI Engineer',
     description:
-      'Software engineer in Lahore shipping production ML forecasting at ExD and building evaluated LLM applications such as Lexio, a live cited-RAG app. Python and TypeScript backends, retrieval and LLM evaluation, full-stack delivery.',
+      'AI engineer and full-stack developer building LLM and ML apps with Next.js, React, FastAPI and Django. Built Lexio, a live RAG app with a published evaluation.',
     email: 'rumanmlk123@gmail.com',
     url: SITE_URL,
     location: 'Lahore, Pakistan',
     /** Shown in Contact. Add remote or relocation wording here only when it is true. */
-    locationNote: 'Based in Lahore, Pakistan',
-    /** Used in JSON-LD and the OG image. */
+    locationNote: 'Based in Lahore, Pakistan (UTC+5)',
+    /** Used in JSON-LD. */
     employer: {
       name: 'Excellence Delivered (ExD)',
       url: 'https://www.linkedin.com/company/exdnow',
@@ -96,20 +309,17 @@ export const content = {
     keywords: [
       'Ruman Malik',
       'AI engineer',
-      'software engineer',
-      'machine learning engineer',
       'full-stack developer',
+      'LLM applications',
+      'retrieval-augmented generation',
       'Python',
       'TypeScript',
       'FastAPI',
+      'Django',
       'React',
-      'PostgreSQL',
-      'LightGBM',
-      'Docker',
-      'LLM',
-      'RAG',
-      'pgvector',
       'Next.js',
+      'PostgreSQL',
+      'pgvector',
       'Lahore',
       'Pakistan',
     ],
@@ -118,158 +328,30 @@ export const content = {
   socials: {
     github: 'https://github.com/rumanmlk',
     linkedin: 'https://www.linkedin.com/in/ruman-malik',
-    resume: '/resume.pdf?v=6',
+    resume: '/resume.pdf?v=7',
+    liveDemo: 'https://ask-lexio.vercel.app',
   },
 
   hero: {
-    lines: ['I build AI', 'that ships.'],
+    /** The h1: who I am and what I do, in plain words. The last word carries the highlight. */
+    lines: ['Ruman Malik,', 'AI engineer.'],
+    location: 'Lahore, Pakistan (UTC+5)',
     pitch:
-      'Software engineer at ExD. I ship production ML forecasting and build evaluated LLM applications like Lexio, a live cited-RAG app. Strong in Python and TypeScript backends, retrieval and LLM evaluation, and full-stack delivery.',
+      'AI engineer and full-stack developer building LLM and machine-learning apps at ExD, from Next.js and React to FastAPI and Django. Also built Lexio, a live retrieval-augmented generation (RAG) app with a published evaluation.',
   },
 
   intro: {
     lines: chrome.introLines,
   },
 
-  projects: [
-    {
-      id: 'lexio',
-      title: 'Lexio: Cited Legal Q&A',
-      kind: 'personal',
-      ownership: 'Rebuilt from a university prototype',
-      problem:
-        'Answer questions about legal PDFs with the exact source page cited for every claim, and refuse when the evidence is weak.',
-      result:
-        'A deployed app that answers with Groq over Gemini embeddings. Fixing the keyword ranker lifted its MRR from 0.54 to 0.79 (first 73 questions), and LLM query rewriting raised follow-up retrieval from 7/11 to 11/11. Adds Google sign-in with per-user documents, direct-to-Blob uploads, rate limits and daily budget guards for free-tier quotas, prompt-injection fencing and Langfuse tracing (OpenTelemetry). EEA visitors fall back to keyword search to respect the Gemini terms. Sample documents need no sign-in.',
-      stack: [
-        'Next.js',
-        'FastAPI',
-        'PostgreSQL',
-        'pgvector',
-        'RAG',
-        'Groq',
-        'Gemini embeddings',
-        'Vercel',
-        'Neon',
-        'Langfuse',
-      ],
-      headline: 'Cited source is on the gold page in 93% of answers (99/106)',
-      featured: true,
-      flow: [
-        'Legal PDF',
-        'Embed with Gemini',
-        'Retrieve source pages',
-        'Answer with Groq, citing the page',
-        'Refuse when evidence is weak',
-      ],
-      validation:
-        'Vector, keyword and hybrid (RRF) retrieval benchmarked on 106 gold-page questions with 95% confidence intervals; the eval harness caught a citation-parser bug that under-reported grounding, and a retrieval regression check runs weekly in GitHub Actions. Limits: the evaluation set is small and written by me, hybrid and vector-only retrieval are statistically tied, and there is no OCR for scanned PDFs.',
-      links: {
-        live: 'https://ask-lexio.vercel.app',
-        code: 'https://github.com/rumanmlk/Lexio',
-        evaluation: 'https://github.com/rumanmlk/Lexio/blob/main/docs/evaluation.md',
-      },
-    },
-    {
-      id: 'pythinq',
-      title: 'PythinQ demand forecasting',
-      kind: 'company',
-      ownership: 'Built at ExD',
-      problem:
-        'A beverage-bottling client forecast demand manually in Excel and needed daily forecasts at 4 grains from 4.9M sales rows.',
-      result:
-        'Routes by demand shape: Huber LightGBM globally, a quantile model for 27 high-variance Material SKUs, and two-stage occurrence/magnitude models for 10,000+ limited-history series across three grains. Runs on a Medallion PostgreSQL store with viewer/analyst/admin RBAC and a Postgres-backed async worker, with a planner workflow: draft/publish, audited edits, a 7-business-day freeze and needs-attention flags.',
-      stack: [
-        'FastAPI',
-        'React',
-        'TypeScript',
-        'Vite',
-        'Tailwind CSS',
-        'PostgreSQL',
-        'LightGBM',
-        'Optuna',
-        'Docker',
-      ],
-      headline: 'Material-level WAPE 36% vs 52% for a 28-day average',
-      featured: true,
-      flow: [
-        'Ingest sales data',
-        'Route each series by demand shape',
-        'Train LightGBM (Huber, quantile, two-stage)',
-        'Tune with Optuna, 7-fold walk-forward',
-        'Planners draft, edit and publish',
-      ],
-      validation:
-        '2025 holdout, one-step-ahead: material-level WAPE is 36% vs 52% for a 28-day average. Leakage-safe pandas features with hard-fail checks for missing weather/events, covered by 2,300+ tests (pytest, Ruff, basedpyright).',
-      confidential: true,
-    },
-    {
-      id: 'omnix',
-      title: 'Omnix AI',
-      kind: 'company',
-      ownership: 'Built the UI overhaul at ExD',
-      problem:
-        'A multi-model AI debate app needed its UI overhauled and clear rules for who sits on a debate panel.',
-      result:
-        'New stylesheet, a 5-step panel-creation wizard, a debate-room list and a sidebar in Django templates and vanilla JavaScript. Defined the roster rules (1 Super Expert plus 3-9 debate experts), added persona management and debate-output normalization, and fixed persona-generation token limits for Anthropic models.',
-      stack: ['Django', 'PostgreSQL', 'JavaScript', 'OpenAI', 'Anthropic', 'Gemini', 'xAI'],
-      headline: '5-step panel wizard, 1 Super Expert plus 3-9 experts',
-      featured: true,
-      confidential: true,
-    },
-    {
-      id: 'dga-detection',
-      title: 'DGA Domain Detection',
-      kind: 'company',
-      ownership: 'Built during the Ebryx ML internship',
-      problem:
-        'Malware uses domain generation algorithms to churn out command-and-control domains faster than blocklists can keep up.',
-      result:
-        'DeepD2V (Word2Vec + 1D CNN) reached 0.94 holdout accuracy on 200k domains, beating n-gram and Word2Vec baselines; shipped with a Flask API and React UI.',
-      stack: ['Python', 'Word2Vec', 'Keras', 'Flask', 'React'],
-      headline: '0.94 holdout accuracy on 200k domains',
-      featured: true,
-      flow: ['Domain name', 'Word2Vec embedding', '1D CNN classifier', 'Flask API and React UI'],
-      validation: 'Held-out 200k-domain set, compared against n-gram and Word2Vec baselines.',
-      links: { code: 'https://github.com/rumanmlk/DGA-Detection' },
-    },
-    {
-      id: 'exd-odoo',
-      title: 'ExD Odoo operations platform',
-      kind: 'company',
-      ownership: 'Mentored the intern cohort and ran deployment',
-      problem:
-        'ExD replaced ad-hoc time tracking with a custom Odoo 19 platform of 20+ addons that had to go live company-wide, built largely by an intern cohort.',
-      result:
-        'Stood up the deployment stack, coached the interns through merge-ready fixes and onboarded their replacement; the platform is now used daily across the company.',
-      stack: ['Odoo 19', 'Python', 'PostgreSQL'],
-      headline: '20+ addons live company-wide',
-      confidential: true,
-    },
-    {
-      id: 'multi-tenant-ecommerce',
-      title: 'Multi-tenant eCommerce platform',
-      kind: 'company',
-      ownership: 'Built at Core Edge Solutions',
-      problem:
-        'Serve isolated storefronts and admin panels for many tenants from one platform, and also run in single-tenant mode.',
-      result:
-        'A multi-tenant Next.js and PostgreSQL platform with isolated storefronts and admin, a single-tenant mode, pluggable uploads on local disk or MinIO, and GitHub Actions CI/CD: deploy to dev on every push, manual promotion to staging.',
-      stack: ['Next.js', 'PostgreSQL', 'MinIO', 'GitHub Actions'],
-      headline: 'Isolated storefronts and admin per tenant',
-      confidential: true,
-    },
-    {
-      id: 'rice-quality-check',
-      title: 'Rice Quality Check',
-      kind: 'university',
-      ownership: 'Final year project, team of 3',
-      problem: 'Classify 8 Pakistani rice varieties and detect adulteration from grain images.',
-      result: '92% average accuracy across 6 fine-tuned models on 10,000+ grain images.',
-      stack: ['Computer Vision', 'FastAPI', 'React', 'MongoDB'],
-      headline: '92% average accuracy, 8 rice varieties',
-    },
-  ] satisfies Project[] as Project[],
+  projects,
+  alsoBuilt,
+
+  /**
+   * Shown in Work only when the employer-work switch is off: one line that points to the resume
+   * and LinkedIn instead of the four employer entries.
+   */
+  employerSummary: SHOW_EMPLOYER_WORK ? null : { company: 'ExD' },
 
   experience: [
     {
@@ -277,9 +359,9 @@ export const content = {
       role: 'Associate Software Engineer',
       start: '2026-03',
       end: 'Present',
-      summary:
-        'Builds a daily demand-forecasting platform for a beverage-bottling client, built the UI overhaul of a multi-model AI debate app, and mentored the intern cohort behind the internal Odoo platform.',
-      projects: ['PythinQ demand forecasting', 'Omnix AI', 'ExD Odoo operations platform'],
+      summary: SHOW_EMPLOYER_WORK
+        ? 'Works on LLM and machine-learning apps, including a sales-forecasting pilot, an AI document assistant and the front end of a multi-model AI app, and ran the server for the internal Odoo platform.'
+        : 'Professional experience building LLM and machine-learning apps; the resume has the detail.',
     },
     {
       company: 'Core Edge Solutions',
@@ -287,8 +369,7 @@ export const content = {
       start: '2025-12',
       end: '2026-02',
       summary:
-        'Built a multi-tenant Next.js/PostgreSQL eCommerce platform with pluggable uploads and GitHub Actions CI/CD: deploy to dev on every push, manual promotion to staging.',
-      projects: ['Multi-tenant eCommerce platform'],
+        'Worked on tenant-isolated storefronts, an admin area and pluggable file storage (disk or MinIO) for a team-built multi-tenant Next.js eCommerce product, and set up Docker and GitHub Actions CI/CD (auto-deploy to dev, manual promotion to staging).',
     },
     {
       company: 'TAG Solutions (TAGS)',
@@ -296,16 +377,14 @@ export const content = {
       start: '2025-09',
       end: '2025-10',
       summary:
-        'Built and deployed a full-stack app (React, Node.js, MongoDB Atlas) with Docker and GitHub Actions to Docker Hub and Render, and converted Django advertisement-marketplace pages to a Django + React (Vite) hybrid.',
+        'Deployed a React, Node.js and MongoDB app with Docker and GitHub Actions to Render, and migrated Django pages to Django plus React.',
     },
     {
       company: 'Ebryx',
       role: 'Machine Learning Intern',
       start: '2024-06',
       end: '2024-09',
-      summary:
-        'Built a DGA (Domain Generation Algorithm) detection system using DeepD2V embeddings on 200,000+ domain records, outperforming n-gram and Word2Vec baselines.',
-      projects: ['DGA Domain Detection'],
+      summary: 'Built a detector for malware-generated domain names.',
     },
   ] satisfies Role[] as Role[],
 
@@ -326,41 +405,35 @@ export const content = {
         { name: 'Python', icon: 'python' },
         { name: 'TypeScript', icon: 'typescript' },
         { name: 'JavaScript', icon: 'javascript' },
-        { name: 'SQL', mono: 'SQL' },
+        { name: 'SQL', icon: 'sqlgrid' },
       ],
     },
     {
-      group: 'BACKEND & DATA',
+      group: 'BACKEND & WEB',
       items: [
         { name: 'FastAPI', icon: 'fastapi' },
         { name: 'Django', icon: 'django' },
-        { name: 'SQLAlchemy', icon: 'sqlalchemy' },
         { name: 'Node.js', icon: 'nodedotjs' },
         { name: 'PostgreSQL', icon: 'postgresql' },
         { name: 'MongoDB', icon: 'mongodb' },
-      ],
-    },
-    {
-      group: 'FRONTEND',
-      items: [
+        { name: 'MinIO', icon: 'minio' },
         { name: 'React', icon: 'react' },
         { name: 'Next.js', icon: 'nextdotjs' },
-        { name: 'Vite', icon: 'vite' },
         { name: 'Tailwind CSS', icon: 'tailwindcss' },
       ],
     },
     {
       group: 'AI / ML',
       items: [
-        { name: 'Forecasting', mono: 'FCST' },
-        { name: 'LightGBM', mono: 'LGBM' },
-        { name: 'pandas', icon: 'pandas' },
-        { name: 'Computer Vision', mono: 'CV' },
-        { name: 'RAG', mono: 'RAG' },
-        { name: 'Embeddings', mono: 'EMB' },
-        { name: 'pgvector', mono: 'PGV' },
-        { name: 'Hybrid search', mono: 'HYB' },
-        { name: 'LLM evaluation', mono: 'EVAL' },
+        { name: 'Tool calling', icon: 'tool' },
+        { name: 'RAG', icon: 'rag' },
+        { name: 'pgvector', icon: 'vector' },
+        { name: 'Hybrid search', icon: 'hybrid' },
+        { name: 'LLM evaluation', icon: 'evalcheck' },
+        { name: 'Forecasting', icon: 'forecast' },
+        { name: 'LightGBM', icon: 'lgbm' },
+        { name: 'Optuna', icon: 'optuna' },
+        { name: 'Computer vision', icon: 'lens' },
       ],
     },
     {
@@ -370,7 +443,7 @@ export const content = {
         { name: 'Anthropic', icon: 'anthropic' },
         { name: 'Gemini', icon: 'googlegemini' },
         { name: 'xAI', icon: 'xai' },
-        { name: 'Groq', mono: 'GROQ' },
+        { name: 'Groq', icon: 'bolt' },
       ],
     },
     {
@@ -379,11 +452,8 @@ export const content = {
         { name: 'Docker', icon: 'docker' },
         { name: 'GitHub Actions', icon: 'githubactions' },
         { name: 'pytest', icon: 'pytest' },
-        { name: 'Ruff', icon: 'ruff' },
-        { name: 'MinIO', icon: 'minio' },
         { name: 'Vercel', icon: 'vercel' },
-        { name: 'Neon', icon: 'neon' },
-        { name: 'Langfuse', mono: 'LF' },
+        { name: 'Langfuse', icon: 'trace' },
       ],
     },
   ] satisfies StackGroup[],
@@ -403,6 +473,7 @@ type ContentShape = {
     name: string;
     shortName: string;
     title: string;
+    jobTitle: string;
     description: string;
     email: string;
     url: string;
@@ -411,10 +482,12 @@ type ContentShape = {
     employer: { name: string; url: string };
     keywords: readonly string[];
   };
-  socials: { github: string; linkedin: string; resume: string };
-  hero: { lines: readonly string[]; pitch: string };
+  socials: { github: string; linkedin: string; resume: string; liveDemo: string };
+  hero: { lines: readonly string[]; location: string; pitch: string };
   intro: { lines: readonly string[] };
   projects: Project[];
+  alsoBuilt: AlsoBuilt[];
+  employerSummary: { company: string } | null;
   experience: Role[];
   education: Education[];
   stack: readonly StackGroup[];

@@ -75,7 +75,7 @@ export default async function Image() {
             letterSpacing: 1,
           }}
         >
-          {content.ui.pressStart}
+          {content.ui.heroTag}
         </div>
         <div style={{ display: 'flex', fontSize: 132, lineHeight: 0.95, marginTop: 10 }}>
           {headline}

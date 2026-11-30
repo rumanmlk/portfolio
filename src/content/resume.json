@@ -1,14 +1,14 @@
 {
   "basics": {
     "name": "Ruman Malik",
-    "title": "Software Engineer | Full-Stack · ML",
-    "location": "Lahore, Pakistan",
+    "title": "AI Engineer | Full-Stack & LLM Applications",
+    "location": "Lahore, Pakistan (UTC+5)",
     "email": "rumanmlk123@gmail.com",
     "linkedin": "linkedin.com/in/ruman-malik",
     "github": "github.com/rumanmlk",
-    "website": ""
+    "website": "rumanmalik.vercel.app"
   },
-  "summary": "Software engineer shipping production ML forecasting at ExD and building evaluated LLM applications (Lexio, a live cited-RAG app). Strong in Python and TypeScript backends, retrieval and LLM evaluation, and full-stack delivery.",
+  "summary": "AI engineer and full-stack developer building LLM and machine-learning apps at ExD, from Next.js and React to FastAPI and Django. Also built Lexio, a live retrieval-augmented generation (RAG) app with a published evaluation.",
   "experience": [
     {
       "company": "Excellence Delivered (ExD)",
@@ -18,15 +18,26 @@
       "end": "Present",
       "projects": [
         {
+          "name": "Concord",
+          "stack": "Next.js, React, TypeScript, Django, FastAPI",
+          "start": "Nov 2026",
+          "end": "Present",
+          "bullets": [
+            "Joined an AI assistant platform where users ask questions of their documents and data within their own access rights. I did not build the assistant's tool-calling engine; I improved how it fails, redesigned the web UI and changed sign-in.",
+            "Sign-in: moved the refresh token into an httpOnly, SameSite=Strict cookie (access token stays in memory) so reloads no longer sign users out; replayed tokens end only their own session and sessions end after 30 days. Not tried through the production proxy.",
+            "Reliability: a crashing tool no longer ends the whole answer; the SQL assistant refuses queries that can never return a row and caps result size; AI-generated workflow plans are validated. Each fix has automated tests that fail without it.",
+            "Redesigned the web UI (design system, chat, library, admin views); six views pass automated accessibility checks. In progress, not released: a read-only SAP integration (OData); nothing connects to SAP yet."
+          ]
+        },
+        {
           "name": "PythinQ",
-          "stack": "FastAPI, React/TypeScript, Vite, Tailwind CSS, PostgreSQL, LightGBM, Optuna, Docker",
+          "stack": "FastAPI, React/TypeScript, PostgreSQL, LightGBM, Optuna, Docker",
           "start": "Mar 2026",
           "end": "Present",
           "bullets": [
-            "Built a 4-grain daily demand-forecasting platform (4.9M sales rows) for a beverage-bottling client that forecast manually in Excel; on a 2025 holdout, material-level WAPE is 36% vs 52% for a 28-day average (one-step-ahead).",
-            "Routed by demand shape: Huber LightGBM globally, a quantile model for 27 high-variance Material SKUs, and two-stage occurrence/magnitude models for 10,000+ limited-history series across three grains; Optuna with 7-fold walk-forward.",
-            "Implemented a Medallion PostgreSQL store (SQLAlchemy), viewer/analyst/admin RBAC, and a Postgres-backed async worker so ingest, training, and multi-day forecasts run outside the HTTP request.",
-            "Added a planner workflow (draft/publish, audited edits, 7-business-day freeze, needs-attention flags) and leakage-safe pandas features with hard-fail checks for missing weather/events, covered by 2,300+ tests (pytest, Ruff, basedpyright)."
+            "Daily sales-forecasting pilot for a large beverage bottler (about 4.9M sales rows, up to 7.7k series at the finest of four groupings). At the product grouping, next-day error (WAPE) is 39.4% vs 51.8% for a 28-day average on the 2025 holdout; settings were tuned on the same year, so this is optimistic. Pilot only.",
+            "Explicit year split, past-only lags, walk-forward validation, hard failure on missing or invalid input, and a Postgres-backed job worker for heavy jobs.",
+            "Fixed an API freeze: 24 request handlers made blocking database calls on one event-loop thread; moved them off it and added a lock-timeout backstop and tests."
           ]
         },
         {
@@ -35,8 +46,16 @@
           "start": "Jun 2026",
           "end": "Jul 2026",
           "bullets": [
-            "Built the UI overhaul of a multi-model AI debate app (Django templates, vanilla JavaScript): new stylesheet, 5-step panel-creation wizard, debate-room list, and sidebar.",
-            "Defined the roster rules (1 Super Expert plus 3-9 debate experts), added persona management and debate-output normalization, and fixed persona-generation token limits for Anthropic models."
+            "Front-end overhaul of a multi-model AI decision-support app (design system, multi-step debate-room creation flow, room list, sidebar navigation), AI-expert (persona) management and per-model Anthropic token limits."
+          ]
+        },
+        {
+          "name": "Internal Odoo platform",
+          "stack": "Odoo 19, Windows Server",
+          "start": "Apr 2026",
+          "end": "Sep 2026",
+          "bullets": [
+            "Set up and ran the Windows server, Odoo 19 install and backups for ExD's internal platform, and reviewed and deployed changes from the intern cohort building its 20+ custom modules (timesheets, approvals, leave, project allocation)."
           ]
         }
       ]
@@ -48,7 +67,7 @@
       "start": "Dec 2025",
       "end": "Feb 2026",
       "bullets": [
-        "Built a multi-tenant Next.js/PostgreSQL eCommerce platform (isolated storefronts and admin, single-tenant mode, pluggable uploads on local disk or MinIO) with GitHub Actions CI/CD: deploy to dev on every push, manual promotion to staging."
+        "Worked on tenant-isolated storefronts, an admin area and pluggable file storage (disk or MinIO) for a team-built multi-tenant Next.js eCommerce product; set up Docker and GitHub Actions CI/CD (auto-deploy to dev, manual promotion to staging)."
       ]
     },
     {
@@ -58,7 +77,7 @@
       "start": "Sep 2025",
       "end": "Oct 2025",
       "bullets": [
-        "Built and deployed a full-stack app (React, Node.js, MongoDB Atlas) with Docker and GitHub Actions to Docker Hub and Render; converted Django advertisement-marketplace pages to a Django + React (Vite) hybrid."
+        "Deployed a React, Node.js and MongoDB app with Docker and GitHub Actions to Render; migrated Django pages to Django + React."
       ]
     },
     {
@@ -68,30 +87,29 @@
       "start": "Jun 2024",
       "end": "Sep 2024",
       "bullets": [
-        "Built a DGA (Domain Generation Algorithm) detection system using DeepD2V embeddings on 200,000+ domain records, outperforming n-gram and Word2Vec baselines."
+        "Detected malware-generated domain names with domain-to-word splitting, Word2Vec features and a 1D CNN: 94% accuracy and F1 on 40,000 held-out domains vs 65% for a rule-based n-gram baseline (duplicates across train and test may make this slightly optimistic)."
       ]
     }
   ],
   "projects": [
     {
       "name": "Lexio, Cited Legal Q&A",
-      "stack": "Next.js, FastAPI, PostgreSQL, pgvector, RAG, Groq, Gemini embeddings, Vercel, Neon, Langfuse",
+      "stack": "Next.js, FastAPI, Neon Postgres, pgvector, Groq, Gemini embeddings, Vercel, Langfuse",
       "start": "Oct 2026",
       "end": "Nov 2026",
       "bullets": [
-        "Rebuilt a university Streamlit/FAISS prototype into a deployed app that answers legal-PDF questions with Groq over Gemini embeddings, citing the exact source page for every claim and refusing when evidence is weak.",
-        "Benchmarked vector, keyword and hybrid (RRF) retrieval on 106 gold-page questions with 95% confidence intervals; fixing the keyword ranker lifted its MRR from 0.54 to 0.79 (first 73 questions), and LLM query rewriting raised follow-up retrieval from 7/11 to 11/11.",
-        "Built the eval harness and published failures: a cited source is on the gold page in 93% of answers (99/106); caught a citation-parser bug that under-reported grounding; a retrieval regression check runs weekly in GitHub Actions.",
-        "Added Google sign-in with per-user documents, direct-to-Blob uploads, rate limits and daily budget guards for free-tier quotas, prompt-injection fencing, and Langfuse tracing (OpenTelemetry); EEA visitors fall back to keyword search to respect Gemini's terms."
+        "Rebuilt a 2025 university Streamlit/FAISS prototype into a live legal Q&A app over nine public documents that cites the exact source page and refuses when evidence is weak.",
+        "Evaluation: 106 answerable questions with verified gold pages, plus 8 out-of-scope, 18 near-miss and 11 follow-ups. 93% of answers (99 of 106) cite a source on the correct page (95% CI 87% to 97%); follow-up retrieval rose from 7 of 11 to 11 of 11 after rewriting. Small question set, so intervals are wide.",
+        "Safeguards: Google sign-in, per-user documents, rate limits, daily spend limits, prompt-injection defenses, Langfuse tracing; European visitors get a keyword-search fallback to comply with Google's Gemini terms."
       ]
     },
     {
-      "name": "Rice Quality Check (FYP)",
+      "name": "Rice Quality Check (final-year project)",
       "stack": "Computer Vision, FastAPI, React, MongoDB",
       "start": "Aug 2024",
       "end": "Apr 2025",
       "bullets": [
-        "Built an AI system in a 3-member team to classify 8 Pakistani rice varieties and detect adulteration, reaching 92% average accuracy across 6 fine-tuned models on 10,000+ grain images."
+        "Team of 3: classified 8 Pakistani rice varieties and flagged adulteration at 92% average accuracy across 6 models and 10,000+ images."
       ]
     }
   ],
@@ -105,20 +123,25 @@
     }
   ],
   "skills": [
-    { "label": "Languages", "items": "Python, TypeScript, JavaScript, SQL" },
     {
-      "label": "Backend & Data",
-      "items": "FastAPI, Django, SQLAlchemy, Node.js, PostgreSQL, MongoDB"
+      "label": "Languages",
+      "items": "Python, TypeScript, JavaScript, SQL"
     },
-    { "label": "Frontend", "items": "React, Next.js, Vite, Tailwind CSS" },
+    {
+      "label": "Backend & Web",
+      "items": "FastAPI, Django, Node.js, PostgreSQL, MongoDB, MinIO, React, Next.js, Tailwind CSS"
+    },
     {
       "label": "AI / ML",
-      "items": "Forecasting, LightGBM, pandas, Computer Vision, RAG, embeddings, pgvector, hybrid search, LLM evaluation"
+      "items": "Tool calling, RAG, pgvector, hybrid search, LLM evaluation, forecasting, LightGBM, Optuna, computer vision"
     },
-    { "label": "LLM APIs", "items": "OpenAI, Anthropic, Gemini, xAI, Groq" },
+    {
+      "label": "LLM APIs",
+      "items": "OpenAI, Anthropic, Gemini, xAI, Groq"
+    },
     {
       "label": "DevOps",
-      "items": "Docker, GitHub Actions, pytest, Ruff, MinIO, Vercel, Neon, Langfuse"
+      "items": "Docker, GitHub Actions, pytest, Vercel, Langfuse"
     }
   ]
 }

@@ -1,47 +1,42 @@
-import { ProjectCard } from '@/components/sections/ProjectCard';
+import { MiniCard, ProjectCard } from '@/components/sections/ProjectCard';
 import { Reveal } from '@/components/ui/Reveal';
-import { content, type Project } from '@/content/content';
-
-type Props = { projects: Project[] };
-
-function Cards({ projects, start }: { projects: Project[]; start: number }) {
-  return (
-    <ul className="work-list">
-      {projects.map((project, index) => (
-        <li key={project.id}>
-          <Reveal>
-            <ProjectCard project={project} index={start + index} />
-          </Reveal>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { content } from '@/content/content';
 
 /**
- * Featured projects first and always visible; the rest sit behind a native
- * <details> (no JS, content stays in the server HTML). Numbering follows array order.
+ * Case studies first and always visible; the smaller projects sit behind a native <details>
+ * (no JS, content stays in the server HTML). Numbers follow the order shown.
  */
-export function WorkList({ projects }: Props) {
-  // Featured projects come first in content.ts (a test enforces it), so numbers are array indices.
-  const firstRest = projects.findIndex((p) => !p.featured);
-  const split = firstRest === -1 ? projects.length : firstRest;
-  const featured = projects.slice(0, split);
-  const rest = projects.slice(split);
-  const { ui } = content;
+export function WorkList() {
+  const { projects, alsoBuilt, ui } = content;
 
   return (
     <>
-      <Cards projects={featured} start={0} />
-      {rest.length > 0 ? (
+      <ul className="work-list">
+        {projects.map((project, index) => (
+          <li key={project.id}>
+            <Reveal>
+              <ProjectCard project={project} index={index} />
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+      {alsoBuilt.length > 0 ? (
         <details className="work-more">
           <summary className="btn btn-surface work-more-summary">
             <span className="toggle-open">
-              {ui.moreProjects} ({rest.length})
+              {ui.moreProjects} ({alsoBuilt.length})
             </span>
             <span className="toggle-close">{ui.fewerProjects}</span>
           </summary>
-          <Cards projects={rest} start={split} />
+          <ul className="work-list" aria-label={ui.moreProjectsLabel}>
+            {alsoBuilt.map((item, index) => (
+              <li key={item.id}>
+                <Reveal>
+                  <MiniCard item={item} index={projects.length + index} />
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </details>
       ) : null}
     </>
