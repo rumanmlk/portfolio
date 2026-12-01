@@ -61,11 +61,13 @@ test.describe('resume dialog', () => {
     await expect(dialog).toBeHidden();
   });
 
-  test('ctrl-click goes to the PDF instead of opening the dialog', async ({ page, context }) => {
+  test('ctrl-click downloads the PDF under its file name instead of opening the dialog', async ({
+    page,
+  }) => {
     await ready(page);
-    const popup = context.waitForEvent('page');
+    const download = page.waitForEvent('download');
     await page.locator(HERO_RESUME).click({ modifiers: ['Control'] });
-    await popup;
+    expect((await download).suggestedFilename()).toBe('Ruman_Malik_Resume.pdf');
     await expect(page.locator(DIALOG)).toBeHidden();
   });
 
@@ -73,7 +75,7 @@ test.describe('resume dialog', () => {
     await ready(page);
     await page.locator(HERO_RESUME).click();
     const download = page.locator(`${DIALOG} a[download]`);
-    await expect(download).toHaveAttribute('download', 'Ruman-Malik-Resume.pdf');
+    await expect(download).toHaveAttribute('download', 'Ruman_Malik_Resume.pdf');
     await expect(download).toHaveAttribute('href', /\/resume\.pdf/);
     const tab = page.locator(`${DIALOG} a[target="_blank"]`);
     await expect(tab).toHaveAttribute('rel', 'noopener noreferrer');
@@ -114,13 +116,22 @@ test.describe('resume dialog', () => {
       .not.toBe('none');
   });
 
-  test('every resume link is a real anchor to the PDF', async ({ page }) => {
+  test('every resume link is a real anchor to the PDF with the download name', async ({ page }) => {
     await ready(page);
-    const hrefs = await page
+    const links = await page
       .locator('a[data-resume-trigger]')
-      .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
-    expect(hrefs.length).toBeGreaterThanOrEqual(3);
-    for (const href of hrefs) expect(href).toBe('/resume.pdf?v=7');
+      .evaluateAll((els) =>
+        els.map((el) => ({ href: el.getAttribute('href'), download: el.getAttribute('download') })),
+      );
+    expect(links.length).toBeGreaterThanOrEqual(3);
+    for (const link of links) {
+      expect(link.href).toBe('/resume.pdf?v=8');
+      expect(link.download).toBe('Ruman_Malik_Resume.pdf');
+    }
+    // The contact folder shows the same file name as visible text.
+    await expect(page.locator('#contact .resume-folder .rf-file')).toHaveText(
+      'Ruman_Malik_Resume.pdf',
+    );
   });
 });
 

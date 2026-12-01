@@ -13,7 +13,13 @@ function EmployerSummary() {
       <p>{ui.employerSummary}</p>
       <ul className="project-links" aria-label={ui.employerSummaryLinks}>
         <li>
-          <a href={socials.resume} target="_blank" rel="noopener noreferrer" data-resume-trigger="">
+          <a
+            href={socials.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            download={ui.resumeDialog.filename}
+            data-resume-trigger=""
+          >
             {ui.resume}
           </a>
         </li>

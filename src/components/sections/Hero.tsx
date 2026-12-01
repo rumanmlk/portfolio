@@ -69,7 +69,13 @@ export function Hero() {
           <Button href={socials.liveDemo} variant="accent" external>
             {ui.liveDemo}
           </Button>
-          <Button href={socials.resume} variant="surface" external data-resume-trigger="">
+          <Button
+            href={socials.resume}
+            variant="surface"
+            external
+            download={ui.resumeDialog.filename}
+            data-resume-trigger=""
+          >
             {ui.resume}
           </Button>
         </div>
