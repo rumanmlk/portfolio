@@ -27,7 +27,7 @@ export const chrome = {
       hintKeyboard: ' / PRESS ESC TO CLOSE',
       alt: "Preview of Ruman Malik's resume, one page",
       previewFailed: 'The preview could not load. Use the buttons below.',
-      filename: 'Ruman-Malik-Resume.pdf',
+      filename: 'Ruman_Malik_Resume.pdf',
       previewSrc: '/resume-preview.webp',
     },
     github: 'GITHUB',

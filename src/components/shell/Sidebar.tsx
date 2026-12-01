@@ -45,6 +45,7 @@ export function Sidebar() {
                   href={socials.resume}
                   target="_blank"
                   rel="noopener noreferrer"
+                  download={ui.resumeDialog.filename}
                   data-resume-trigger=""
                 >
                   {ui.resumeShort}

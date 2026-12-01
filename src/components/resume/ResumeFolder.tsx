@@ -16,6 +16,7 @@ export function ResumeFolder({ href }: Props) {
       data-resume-trigger=""
       target="_blank"
       rel="noopener noreferrer"
+      download={resumeDialog.filename}
     >
       <span className="rf-back" aria-hidden="true">
         <span className="rf-tab" />
@@ -33,8 +34,8 @@ export function ResumeFolder({ href }: Props) {
       <span className="rf-front">
         <span className="rf-label">{resumeFolder.label}</span>
         <span className="rf-meta">{resumeFolder.meta}</span>
+        <span className="rf-file">{resumeDialog.filename}</span>
       </span>
-      <span className="sr-only"> ({resumeDialog.filename})</span>
     </a>
   );
 }

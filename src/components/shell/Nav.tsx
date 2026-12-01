@@ -44,7 +44,7 @@ export function Nav({ items, variant }: Props) {
     >
       <ul
         ref={listRef}
-        className={variant === 'sidebar' ? 'flex flex-col gap-1.5' : 'nav-strip-list'}
+        className={variant === 'sidebar' ? 'flex flex-col gap-1' : 'nav-strip-list'}
       >
         {items.map((item) => {
           const isActive = active === item.id;

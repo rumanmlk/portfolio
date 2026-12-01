@@ -328,7 +328,7 @@ export const content = {
   socials: {
     github: 'https://github.com/rumanmlk',
     linkedin: 'https://www.linkedin.com/in/ruman-malik',
-    resume: '/resume.pdf?v=7',
+    resume: '/resume.pdf?v=8',
     liveDemo: 'https://ask-lexio.vercel.app',
   },
 
@@ -337,7 +337,7 @@ export const content = {
     lines: ['Ruman Malik,', 'AI engineer.'],
     location: 'Lahore, Pakistan (UTC+5)',
     pitch:
-      'AI engineer and full-stack developer building LLM and machine-learning apps at ExD, from Next.js and React to FastAPI and Django. Also built Lexio, a live retrieval-augmented generation (RAG) app with a published evaluation.',
+      'AI engineer and full-stack developer building LLM and machine-learning apps, from Next.js and React to FastAPI and Django. Also built Lexio, a live retrieval-augmented generation (RAG) app with a published evaluation.',
   },
 
   intro: {
