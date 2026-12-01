@@ -175,6 +175,7 @@ const allProjects: Project[] = [
       'Daily forecasts from about 4.9M sales rows (2022 to mid-2026), at four groupings (product; unit and product; location and product; unit, location and product), with up to 7.7k forecast series at the finest grouping.',
     built: [
       'Forecasts are made with LightGBM models, with settings tuned by Optuna.',
+      'A quantile model handles high-variance products (the live model flags 25 of them), alongside the main LightGBM models.',
       'Models are checked with an explicit year split and walk-forward validation, using only information from the past.',
       'Missing or invalid input stops the run with an error instead of being filled with zeros.',
       'Only runs on the full data can be promoted to live.',
@@ -187,7 +188,8 @@ const allProjects: Project[] = [
     results: [
       'At the product grouping, next-day forecast error (WAPE) is 39.4% vs 51.8% for a 28-day-average baseline on the 2025 holdout. Both use only information available up to the previous day.',
       'At the finest grouping, weekly totals built from daily forecasts have 51.6% error vs 70.3% for repeating last week, pooled over about 291k series-weeks. This is not a true week-ahead forecast.',
-      'Limit: settings were tuned on the same 2025 year, so these numbers are optimistic. The live model is trained on all data and has no holdout of its own. Daily error at the finest grouping is high in absolute terms.',
+      'Limits: settings were tuned on the same 2025 year, so these numbers are optimistic; the live model is trained on all data with no holdout of its own; daily error at the finest grouping is high in absolute terms.',
+      'Limit: those products were flagged using the 2025 holdout, so any gain on them is not clean evidence.',
       'The API-freeze fix is merged.',
     ],
     open: [
@@ -261,7 +263,7 @@ const allAlsoBuilt: AlsoBuilt[] = [
     title: 'ExD internal Odoo platform',
     period: 'Apr 2026 to Sep 2026',
     context: 'At ExD',
-    text: "Set up and ran the Windows server, Odoo 19 install and backups for ExD's internal platform, and reviewed and deployed changes from the intern cohort building its 20+ custom modules (timesheets, approvals, leave, project allocation).",
+    text: "Set up and ran the Windows server, Odoo 19 install and backups for ExD's internal platform, and reviewed and deployed changes from the intern cohort building its 20+ custom modules (timesheets, approvals, leave, project allocation). The platform is now used company-wide.",
     employer: true,
   },
   {
@@ -328,7 +330,7 @@ export const content = {
   socials: {
     github: 'https://github.com/rumanmlk',
     linkedin: 'https://www.linkedin.com/in/ruman-malik',
-    resume: '/resume.pdf?v=8',
+    resume: '/resume.pdf?v=9',
     liveDemo: 'https://ask-lexio.vercel.app',
   },
 
@@ -415,6 +417,7 @@ export const content = {
         { name: 'Django', icon: 'django' },
         { name: 'Node.js', icon: 'nodedotjs' },
         { name: 'PostgreSQL', icon: 'postgresql' },
+        { name: 'SQLAlchemy', icon: 'sqlalchemy' },
         { name: 'MongoDB', icon: 'mongodb' },
         { name: 'MinIO', icon: 'minio' },
         { name: 'React', icon: 'react' },
@@ -450,6 +453,7 @@ export const content = {
       group: 'DEVOPS',
       items: [
         { name: 'Docker', icon: 'docker' },
+        { name: 'Nginx', icon: 'nginx' },
         { name: 'GitHub Actions', icon: 'githubactions' },
         { name: 'pytest', icon: 'pytest' },
         { name: 'Vercel', icon: 'vercel' },

@@ -125,7 +125,7 @@ test.describe('resume dialog', () => {
       );
     expect(links.length).toBeGreaterThanOrEqual(3);
     for (const link of links) {
-      expect(link.href).toBe('/resume.pdf?v=8');
+      expect(link.href).toBe('/resume.pdf?v=9');
       expect(link.download).toBe('Ruman_Malik_Resume.pdf');
     }
     // The contact folder shows the same file name as visible text.

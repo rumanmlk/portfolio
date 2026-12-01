@@ -55,7 +55,7 @@
           "start": "Apr 2026",
           "end": "Sep 2026",
           "bullets": [
-            "Set up and ran the Windows server, Odoo 19 install and backups for ExD's internal platform, and reviewed and deployed changes from the intern cohort building its 20+ custom modules (timesheets, approvals, leave, project allocation)."
+            "Set up and ran the Windows server, Odoo 19 install and backups for ExD's internal platform, and reviewed and deployed changes from the intern cohort building its 20+ custom modules (timesheets, approvals, leave, project allocation). The platform is now used company-wide."
           ]
         }
       ]
@@ -129,7 +129,7 @@
     },
     {
       "label": "Backend & Web",
-      "items": "FastAPI, Django, Node.js, PostgreSQL, MongoDB, MinIO, React, Next.js, Tailwind CSS"
+      "items": "FastAPI, Django, Node.js, PostgreSQL, SQLAlchemy, MongoDB, MinIO, React, Next.js, Tailwind CSS"
     },
     {
       "label": "AI / ML",
@@ -141,7 +141,7 @@
     },
     {
       "label": "DevOps",
-      "items": "Docker, GitHub Actions, pytest, Vercel, Langfuse"
+      "items": "Docker, Nginx, GitHub Actions, pytest, Vercel, Langfuse"
     }
   ]
 }
